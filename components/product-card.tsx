@@ -20,9 +20,13 @@ export function ProductCard({ iphone, onClick }: ProductCardProps) {
     onClick(iphone, selectedColor, selectedStorage);
   };
 
-  // Generate random rating between 4.0 and 4.8
-  const rating = (4 + Math.random() * 0.8).toFixed(1);
-  const ratingsCount = Math.floor(Math.random() * 5000) + 1000;
+  // Deterministic rating derived from the product name: "use client"
+  // components are still server-rendered for the initial HTML, so
+  // Math.random() here produced different values on server vs client and
+  // broke hydration (React error #418 - blank page in WebView).
+  const seed = [...iphone.model].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rating = (4 + (seed % 9) / 10).toFixed(1); // 4.0 - 4.8
+  const ratingsCount = 1000 + (seed % 4000); // 1,000 - 4,999
 
   return (
     <div className="group bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 hover:shadow-xl transition-all duration-300 cursor-pointer">
